@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153c32">
+<title>זירת החיות</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#193b30;background:#f7f2e8;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main,header>div{width:min(100% - 28px,780px);margin:auto}
+header{background:#153c32;color:#fff;padding:22px 0 27px;border-bottom:5px solid #deb56e}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.1}h2{font-size:1.45rem}
+header p{margin-top:8px;color:#e2edd2}main{padding:18px 0 36px}section{margin-bottom:22px}
+.pair,.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair{margin-top:10px}
+.card{margin:0;background:#fff;border:2px solid #d7e2d4;border-radius:18px;overflow:hidden;min-width:0;text-align:center}
+.art{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:#d9e5cd;overflow:hidden;font-size:clamp(3rem,13vw,6rem)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art img[hidden]{display:none}
+.caption{display:block;padding:8px;font-size:1.05rem;font-weight:800}.trait{display:block;font-size:.88rem;font-weight:500}
+.actions{margin:12px 0}button{font:inherit;font-weight:800;cursor:pointer;border:2px solid transparent;border-radius:14px;min-height:48px;padding:9px 13px;color:inherit}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a14616;outline-offset:2px}
+.primary{background:#185644;color:white}.surprise{background:#f5c66c;color:#37290e}button:disabled{opacity:.55;cursor:default}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.filters button,.small{background:#e6eddf}.filters button[aria-pressed=true]{background:#185644;color:white}
+.catalogue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.catalogue button{padding:0}.catalogue button[aria-pressed=true]{border-color:#146b4c;background:#e2f2e5}
+.catalogue .art{font-size:clamp(2.5rem,9vw,4rem)}.catalogue .caption{font-size:.95rem}
+#result{background:#fff7d9;border:2px solid #dec27d;padding:14px;border-radius:18px;margin-top:12px;scroll-margin:10px}
+#result p{margin:8px 0 12px;font-size:1.1rem}label{display:flex;align-items:center;gap:8px;font-weight:700}select{font:inherit;padding:8px 12px;min-height:44px;border-radius:12px;background:#fff;color:inherit;border:1px solid #8ba292}
+.animate .card:first-child .art{animation:approach-right .7s ease-in-out}.animate .card:last-child .art{animation:approach-left .7s ease-in-out}
+@keyframes approach-right{50%{transform:translateX(-7%) scale(1.06)}}@keyframes approach-left{50%{transform:translateX(7%) scale(1.06)}}
+@media(max-width:520px){.catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.animate .art{animation:none!important}}
+summary{cursor:pointer;padding:10px 0}details li{margin:7px 0}a{color:#185644}
+</style>
+</head>
+<body>
+<header><div><h1>זירת החיות</h1><p>בוחרים שתי חיות ומגלים למי יש יתרון!</p></div></header>
+<main>
+<noscript><p>כדי לשחק, פתחו את האתר ב־Safari או ב־Chrome עם JavaScript מופעל.</p></noscript>
+<section aria-labelledby="pairTitle">
+<h2 id="pairTitle">החיות שלי</h2>
+<div id="pair" class="pair"></div>
+<div class="actions"><button type="button" id="meet" class="primary">▶ למפגש!</button><button type="button" id="surprise" class="surprise">🎲 הפתע אותי</button></div>
+<label>איפה נפגשים?
+<select id="habitat"><option value="land">🌿 יבשה</option><option value="sea">🌊 ים</option></select>
+</label>
+<div id="result" hidden><h2>תוצאת המפגש</h2><p id="announcement" role="status" aria-live="polite"></p><button type="button" class="small" id="replay">↻ שוב</button> <button type="button" class="small" id="speak" hidden>🔊 הקראה</button></div>
+</section>
+<section aria-labelledby="chooseTitle"><h2 id="chooseTitle">בוחרים חיות</h2><div id="filters" class="filters" role="group" aria-label="סוגי חיות"></div><div class="catalogue" id="catalogue"></div></section>
+<details><summary>על המשחק וקרדיטים</summary><p>המפגשים דמיוניים. היתרון נקבע לפי ניקוד משחק וסביבת המפגש. תמונות החיות שנכחדו הן איורים.</p><ul id="credits"></ul></details>
+</main>
+<script>
+'use strict';
+const animals = [["lion","אריה","יבשה","🦁",82,"כוח וזריזות","Lion_waiting_in_Namibia.jpg","Kevin Pluck","CC BY 2.0","https://upload.wikimedia.org/wikipedia/commons/7/73/Lion_waiting_in_Namibia.jpg"],["tiger","טיגריס","יבשה","🐅",84,"תנועה שקטה","Panthera_tigris_tigris_Tidoba_20150306.jpg","Charles J. Sharp","CC BY-SA 4.0","https://upload.wikimedia.org/wikipedia/commons/d/da/Panthera_tigris_tigris_Tidoba_20150306.jpg"],["elephant","פיל","יבשה","🐘",95,"גוף גדול וחזק","Elephant_Kruger_2003.jpg","Wikimedia Commons contributors","","https://upload.wikimedia.org/wikipedia/commons/0/09/Elephant_Kruger_2003.jpg"],["giraffe","ג׳ירפה","יבשה","🦒",73,"גובה ותצפית","A_Giraffe_at_Kruger_National_Park.jpg","Wikimedia Commons contributors","CC0 1.0","https://upload.wikimedia.org/wikipedia/commons/2/23/A_Giraffe_at_Kruger_National_Park.jpg"],["rex","טי־רקס","נכחדו","🦖",98,"ראש גדול וגוף חזק","Tyrannosaurus_rex_mmartyniuk.png","Matt Martyniuk","CC BY-SA 3.0","https://upload.wikimedia.org/wikipedia/commons/8/87/Tyrannosaurus_rex_mmartyniuk.png"],["triceratops","טריצרטופס","נכחדו","🦕",91,"שלוש קרניים","Triceratops_BW.jpg","Nobu Tamura","CC BY-SA 3.0","https://upload.wikimedia.org/wikipedia/commons/1/1e/Triceratops_BW.jpg"],["orca","אורקה","ים","🐋",94,"שחייה מהירה","Orca_(Orcinus_orca).jpg","Wikimedia Commons contributors","","https://upload.wikimedia.org/wikipedia/commons/8/8d/Orca_(Orcinus_orca).jpg"],["shark","כריש לבן","ים","🦈",88,"תנועה מהירה במים","White_shark.jpg","Wikimedia Commons contributors","","https://upload.wikimedia.org/wikipedia/commons/5/56/White_shark.jpg"]].map(([id,name,group,emoji,score,trait,file,author,license,url]) => ({id,name,group,emoji,score,trait,file,author,license,url}));
+const byId = id => document.getElementById(id);
+const pair = byId('pair');
+const catalogue = byId('catalogue');
+const habitat = byId('habitat');
+const result = byId('result');
+const announcement = byId('announcement');
+const meet = byId('meet');
+let selection = animals.slice(0,2);
+let category = 'הכול';
+
+function artwork(animal) {
+  const art = document.createElement('span');
+  art.className = 'art';
+  art.setAttribute('aria-hidden','true');
+  art.textContent = animal.emoji;
+  const img = document.createElement('img');
+  img.alt = '';
+  img.addEventListener('error', () => { img.hidden = true; });
+  img.src = animal.url;
+  art.append(img);
+  return art;
+}
+
+function fillCard(card, animal, showTrait) {
+  const label = document.createElement('span');
+  label.className = 'caption';
+  label.textContent = animal.name;
+  if (showTrait) {
+    const trait = document.createElement('span');
+    trait.className = 'trait';
+    trait.textContent = animal.trait;
+    label.append(trait);
+  }
+  card.append(artwork(animal), label);
+}
+
+const cards = new Map();
+for (const animal of animals) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'card';
+  fillCard(card, animal, false);
+  card.addEventListener('click', () => {
+    selection = selection.includes(animal)
+      ? selection.filter(choice => choice !== animal)
+      : [...selection.slice(-1), animal];
+    updateSelection();
+  });
+  cards.set(animal, card);
+  catalogue.append(card);
+
+  const credit = document.createElement('li');
+  const link = document.createElement('a');
+  link.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(animal.file);
+  link.textContent = [animal.name, animal.author, animal.license].filter(Boolean).join(' · ');
+  credit.append(link);
+  byId('credits').append(credit);
+}
+
+const filters = new Map();
+for (const filter of ['הכול','יבשה','ים','נכחדו']) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = filter;
+  button.addEventListener('click', () => { category = filter; updateFilter(); });
+  filters.set(filter,button);
+  byId('filters').append(button);
+}
+
+function updateFilter() {
+  for (const [filter, button] of filters) button.setAttribute('aria-pressed', String(filter === category));
+  for (const [animal, card] of cards) card.hidden = category !== 'הכול' && animal.group !== category;
+}
+
+function updateSelection() {
+  pair.replaceChildren();
+  pair.classList.remove('animate');
+  for (let index = 0; index < 2; index++) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const animal = selection[index];
+    if (animal) fillCard(card, animal, true);
+    else {
+      const label = document.createElement('span');
+      label.className = 'art';
+      label.textContent = '＋';
+      label.setAttribute('aria-label','בחרו חיה');
+      card.append(label);
+    }
+    pair.append(card);
+  }
+  for (const [animal,card] of cards) card.setAttribute('aria-pressed',String(selection.includes(animal)));
+  meet.disabled = selection.length !== 2;
+  result.hidden = true;
+}
+
+function adjustedScore(animal, atSea) {
+  const atHome = (animal.group === 'ים') === atSea;
+  return atHome ? animal.score : animal.score - 50;
+}
+
+function encounter() {
+  if (selection.length !== 2) return;
+  const [first,second] = selection;
+  const atSea = habitat.value === 'sea';
+  const place = atSea ? 'בים' : 'ביבשה';
+  const difference = adjustedScore(first, atSea) - adjustedScore(second, atSea);
+  const winner = difference > 0 ? first : second;
+  const bothAway = selection.every(animal => (animal.group === 'ים') !== atSea);
+  result.hidden = false;
+  announcement.textContent = bothAway
+    ? 'שתיהן מעדיפות להיפגש במקום אחר!'
+    : difference === 0 ? 'שתי החיות שוות בכוחן במפגש הזה!'
+    : winner.name + ' עם יתרון ' + place + '!';
+  pair.classList.remove('animate');
+  void pair.offsetWidth;
+  pair.classList.add('animate');
+  result.scrollIntoView({block:'nearest'});
+}
+
+meet.addEventListener('click', encounter);
+byId('replay').addEventListener('click', encounter);
+habitat.addEventListener('change', () => { result.hidden = true; meet.focus(); });
+byId('surprise').addEventListener('click', () => {
+  const pairs = animals.flatMap((first,index) => animals.slice(index + 1).map(second => [first,second]));
+  const choices = pairs.filter(pair => !pair.every(animal => selection.includes(animal)));
+  selection = choices[Math.floor(Math.random() * choices.length)];
+  habitat.value = selection.every(animal => animal.group === 'ים') ? 'sea' : 'land';
+  updateSelection();
+  encounter();
+});
+if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
+  const speak = byId('speak');
+  const hebrewVoice = () => speechSynthesis.getVoices().find(voice => /^he([-_]|$)/i.test(voice.lang));
+  const updateSpeech = () => { speak.hidden = !hebrewVoice(); };
+  updateSpeech();
+  speechSynthesis.addEventListener('voiceschanged', updateSpeech);
+  speak.addEventListener('click', () => {
+    const voice = hebrewVoice();
+    if (!voice) return;
+    const words = new SpeechSynthesisUtterance(announcement.textContent);
+    words.voice = voice;
+    words.lang = voice.lang;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(words);
+  });
+}
+updateFilter();
+updateSelection();
+</script>
+</body>
+</html>
