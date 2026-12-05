@@ -15,6 +15,8 @@ header p{margin-top:8px;color:#e2edd2}main{padding:18px 0 36px}section{margin-bo
 .card{margin:0;background:#fff;border:2px solid #d7e2d4;border-radius:18px;overflow:hidden;min-width:0;text-align:center}
 .art{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:#d9e5cd;overflow:hidden;font-size:clamp(3rem,13vw,6rem)}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art img[hidden]{display:none}
+.art.framed img{object-fit:contain;padding:8px}
+.art.framed{background:radial-gradient(ellipse at 50% 75%,#ffe1a1,#eac589)}
 .caption{display:block;padding:8px;font-size:1.05rem;font-weight:800}.trait{display:block;font-size:.88rem;font-weight:500}
 .actions{margin:12px 0}button{font:inherit;font-weight:800;cursor:pointer;border:2px solid transparent;border-radius:14px;min-height:48px;padding:9px 13px;color:inherit}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a14616;outline-offset:2px}
 .primary{background:#185644;color:white}.surprise{background:#f5c66c;color:#37290e}button:disabled{opacity:.55;cursor:default}
@@ -23,11 +25,23 @@ header p{margin-top:8px;color:#e2edd2}main{padding:18px 0 36px}section{margin-bo
 .catalogue button{padding:0}.catalogue button[aria-pressed=true]{border-color:#146b4c;background:#e2f2e5}
 .catalogue .art{font-size:clamp(2.5rem,9vw,4rem)}.catalogue .caption{font-size:.95rem}
 #result{background:#fff7d9;border:2px solid #dec27d;padding:14px;border-radius:18px;margin-top:12px;scroll-margin:10px}
-#result p{margin:8px 0 12px;font-size:1.1rem}label{display:flex;align-items:center;gap:8px;font-weight:700}select{font:inherit;padding:8px 12px;min-height:44px;border-radius:12px;background:#fff;color:inherit;border:1px solid #8ba292}
-.animate .card:first-child .art{animation:approach-right .7s ease-in-out}.animate .card:last-child .art{animation:approach-left .7s ease-in-out}
-@keyframes approach-right{50%{transform:translateX(-7%) scale(1.06)}}@keyframes approach-left{50%{transform:translateX(7%) scale(1.06)}}
+#result p{margin:8px 0 12px;font-size:1.1rem}#announcement{font-weight:800}
+.scene{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;overflow:hidden;min-height:150px;padding:clamp(12px,4vw,30px);border-radius:14px;background:linear-gradient(#b9def0 56%,#a1b877 56%,#768c48)}
+.scene[data-habitat=sea]{background:linear-gradient(#bfedf8,#78bace 45%,#237a93 46%,#174559)}
+.scene::before{content:"";position:absolute;inset:60% 0 0;z-index:-1;background:repeating-linear-gradient(168deg,transparent 0 23px,#ffffff20 24px 30px,transparent 31px 50px)}
+.actor{display:grid;justify-items:center;gap:5px}
+.scene .art{width:100%;max-width:260px;aspect-ratio:4/3;border:2px solid #fffc;border-radius:15px;box-shadow:0 4px 14px #15261640}
+.scene-label{background:#fff;color:#193b30;padding:4px 10px;border-radius:10px;font-weight:800;text-align:center}
+.scene-launch .actor:first-child{animation:step-right 1.35s ease-in-out both}
+.scene-launch .actor:last-child{animation:step-left 1.35s ease-in-out both}
+.scene-launch .actor.advantage .art{animation:spotlight .6s 1.35s ease-out both}
+@keyframes step-right{35%,60%{transform:translateX(-9%) scale(1.04)}100%{transform:none}}
+@keyframes step-left{35%,60%{transform:translateX(9%) scale(1.04)}100%{transform:none}}
+@keyframes spotlight{50%,100%{border-color:#ffdc64;box-shadow:0 0 0 3px #ffdc6485}}
+@media(prefers-reduced-motion:reduce){.scene-launch .actor,.scene-launch .actor.advantage .art{animation:none}.scene .advantage .art{border-color:#ffdc64}}
+/* The captions keep both animals identifiable while the scene is moving. */
+label{display:flex;align-items:center;gap:8px;font-weight:700}select{font:inherit;padding:8px 12px;min-height:44px;border-radius:12px;background:#fff;color:inherit;border:1px solid #8ba292}
 @media(max-width:520px){.catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.animate .art{animation:none!important}}
 summary{cursor:pointer;padding:10px 0}details li{margin:7px 0}a{color:#185644}
 </style>
 </head>
@@ -42,10 +56,14 @@ summary{cursor:pointer;padding:10px 0}details li{margin:7px 0}a{color:#185644}
 <label>איפה נפגשים?
 <select id="habitat"><option value="land">🌿 יבשה</option><option value="sea">🌊 ים</option></select>
 </label>
-<div id="result" hidden><h2>תוצאת המפגש</h2><p id="announcement" role="status" aria-live="polite"></p><button type="button" class="small" id="replay">↻ שוב</button> <button type="button" class="small" id="speak" hidden>🔊 הקראה</button></div>
+<div id="result" hidden>
+<h2>מה קרה במפגש?</h2>
+<div id="scene" class="scene" aria-label="המחשה מונפשת של המפגש"></div>
+<p id="story"></p>
+<p id="announcement" role="status" aria-live="polite"></p><button type="button" class="small" id="replay">↻ שוב</button> <button type="button" class="small" id="speak" hidden>🔊 הקראה</button></div>
 </section>
 <section aria-labelledby="chooseTitle"><h2 id="chooseTitle">בוחרים חיות</h2><div id="filters" class="filters" role="group" aria-label="סוגי חיות"></div><div class="catalogue" id="catalogue"></div></section>
-<details><summary>על המשחק וקרדיטים</summary><p>המפגשים דמיוניים. היתרון נקבע לפי ניקוד משחק וסביבת המפגש. תמונות החיות שנכחדו הן איורים.</p><ul id="credits"></ul></details>
+<details><summary>על המשחק וקרדיטים</summary><p>המפגשים דמיוניים. היתרון נקבע לפי ניקוד משחק וסביבת המפגש. סצנת המפגש משלבת תמונות ואיורים בתנועה. תמונות החיות שנכחדו הן איורים.</p><ul id="credits"></ul></details>
 </main>
 <script>
 'use strict';
@@ -56,13 +74,15 @@ const catalogue = byId('catalogue');
 const habitat = byId('habitat');
 const result = byId('result');
 const announcement = byId('announcement');
+const story = byId('story');
+const scene = byId('scene');
 const meet = byId('meet');
 let selection = animals.slice(0,2);
 let category = 'הכול';
 
 function artwork(animal) {
   const art = document.createElement('span');
-  art.className = 'art';
+  art.className = animal.id === 'rex' ? 'art framed' : 'art';
   art.setAttribute('aria-hidden','true');
   art.textContent = animal.emoji;
   const img = document.createElement('img');
@@ -126,7 +146,6 @@ function updateFilter() {
 
 function updateSelection() {
   pair.replaceChildren();
-  pair.classList.remove('animate');
   for (let index = 0; index < 2; index++) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -151,23 +170,63 @@ function adjustedScore(animal, atSea) {
   return atHome ? animal.score : animal.score - 50;
 }
 
+const descriptions = {
+  lion: ['האריה מתקדם בצעדים מהירים', 'הכוח והזריזות עוזרים לאריה להתקדם במהירות'],
+  tiger: ['הטיגריס מתקרב בשקט', 'הטיגריס נע בשקט ומשנה כיוון בקלות'],
+  elephant: ['הפיל עומד יציב ומרים את החדק', 'הגוף הגדול והרגליים החזקות עוזרים לפיל לעמוד יציב'],
+  giraffe: ['הג׳ירפה מרימה את הראש ומביטה מסביב', 'הצוואר הארוך עוזר לג׳ירפה לראות מה קורה מרחוק'],
+  rex: ['הטי־רקס צועד בצעדים גדולים', 'הגוף הגדול והרגליים החזקות עוזרים לטי־רקס להתקדם בצעדים גדולים'],
+  triceratops: ['הטריצרטופס מוריד את ראשו ומציג את הקרניים', 'שלוש הקרניים עוזרות לטריצרטופס לשמור על מרחק'],
+  orca: ['האורקה שוחה בקשת סביב הזירה', 'האורקה שוחה מהר ומשנה כיוון בקלות במים'],
+  shark: ['הכריש מחליק במים ועושה סיבוב', 'הגוף החלק והזנב החזק עוזרים לכריש לשחות מהר']
+};
+
+function renderScene(animals, winner) {
+  scene.classList.remove('scene-launch');
+  scene.dataset.habitat = habitat.value;
+  scene.replaceChildren(...animals.map(animal => {
+    const actor = document.createElement('div');
+    actor.className = animal === winner ? 'actor advantage' : 'actor';
+    const label = document.createElement('span');
+    label.className = 'scene-label';
+    label.textContent = animal.name;
+    actor.append(artwork(animal), label);
+    return actor;
+  }));
+  void scene.offsetWidth;
+  scene.classList.add('scene-launch');
+}
+
 function encounter() {
   if (selection.length !== 2) return;
   const [first,second] = selection;
   const atSea = habitat.value === 'sea';
   const place = atSea ? 'בים' : 'ביבשה';
   const difference = adjustedScore(first, atSea) - adjustedScore(second, atSea);
-  const winner = difference > 0 ? first : second;
   const bothAway = selection.every(animal => (animal.group === 'ים') !== atSea);
+  const winner = bothAway || difference === 0 ? null : difference > 0 ? first : second;
+  const sameHabitat = (first.group === 'ים') === (second.group === 'ים');
+  if (bothAway) {
+    story.textContent = atSea
+      ? 'שתי החיות נשארות ליד החוף. הן מעדיפות להיפגש על הקרקע.'
+      : 'שתי החיות נשארות במים ליד החוף. שם הן יכולות לשחות.';
+    announcement.textContent = 'המפגש מסתיים בלי יתרון.';
+  } else if (!sameHabitat) {
+    const landAnimal = first.group === 'ים' ? second : first;
+    const seaAnimal = first.group === 'ים' ? first : second;
+    story.textContent = landAnimal.name + ' על החוף ו' + seaAnimal.name + ' במים. הן מתקרבות זו לזו ועוצרות בקו המים.';
+    announcement.textContent = winner.name + ' עם יתרון ' + place + '. ' +
+      (atSea ? 'אפשר לשחות כאן בלי לעצור בחוף.' : 'על קרקע יציבה אפשר לעמוד ולנוע בקלות.');
+  } else {
+    story.textContent = descriptions[first.id][0] + '. ' + descriptions[second.id][0] +
+      '. הן מתקרבות, שומרות מרחק ואז עוצרות.';
+    announcement.textContent = winner
+      ? winner.name + ' עם יתרון ' + place + '. ' + descriptions[winner.id][1] + '.'
+      : 'שתיהן מסתדרות כאן באותה מידה. המפגש מסתיים בתיקו.';
+  }
   result.hidden = false;
-  announcement.textContent = bothAway
-    ? 'שתיהן מעדיפות להיפגש במקום אחר!'
-    : difference === 0 ? 'שתי החיות שוות בכוחן במפגש הזה!'
-    : winner.name + ' עם יתרון ' + place + '!';
-  pair.classList.remove('animate');
-  void pair.offsetWidth;
-  pair.classList.add('animate');
-  result.scrollIntoView({block:'nearest'});
+  renderScene(selection, winner);
+  result.scrollIntoView({block:'start'});
 }
 
 meet.addEventListener('click', encounter);
@@ -190,7 +249,7 @@ if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
   speak.addEventListener('click', () => {
     const voice = hebrewVoice();
     if (!voice) return;
-    const words = new SpeechSynthesisUtterance(announcement.textContent);
+    const words = new SpeechSynthesisUtterance(story.textContent + ' ' + announcement.textContent);
     words.voice = voice;
     words.lang = voice.lang;
     speechSynthesis.cancel();
