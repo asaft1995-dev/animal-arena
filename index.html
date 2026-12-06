@@ -26,20 +26,18 @@ header p{margin-top:8px;color:#e2edd2}main{padding:18px 0 36px}section{margin-bo
 .catalogue .art{font-size:clamp(2.5rem,9vw,4rem)}.catalogue .caption{font-size:.95rem}
 #result{background:#fff7d9;border:2px solid #dec27d;padding:14px;border-radius:18px;margin-top:12px;scroll-margin:10px}
 #result p{margin:8px 0 12px;font-size:1.1rem}#announcement{font-weight:800}
-.scene{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;overflow:hidden;min-height:150px;padding:clamp(12px,4vw,30px);border-radius:14px;background:linear-gradient(#b9def0 56%,#a1b877 56%,#768c48)}
-.scene[data-habitat=sea]{background:linear-gradient(#bfedf8,#78bace 45%,#237a93 46%,#174559)}
-.scene::before{content:"";position:absolute;inset:60% 0 0;z-index:-1;background:repeating-linear-gradient(168deg,transparent 0 23px,#ffffff20 24px 30px,transparent 31px 50px)}
-.actor{display:grid;justify-items:center;gap:5px}
-.scene .art{width:100%;max-width:260px;aspect-ratio:4/3;border:2px solid #fffc;border-radius:15px;box-shadow:0 4px 14px #15261640}
-.scene-label{background:#fff;color:#193b30;padding:4px 10px;border-radius:10px;font-weight:800;text-align:center}
-.scene-launch .actor:first-child{animation:step-right 1.35s ease-in-out both}
-.scene-launch .actor:last-child{animation:step-left 1.35s ease-in-out both}
-.scene-launch .actor.advantage .art{animation:spotlight .6s 1.35s ease-out both}
-@keyframes step-right{35%,60%{transform:translateX(-9%) scale(1.04)}100%{transform:none}}
-@keyframes step-left{35%,60%{transform:translateX(9%) scale(1.04)}100%{transform:none}}
-@keyframes spotlight{50%,100%{border-color:#ffdc64;box-shadow:0 0 0 3px #ffdc6485}}
-@media(prefers-reduced-motion:reduce){.scene-launch .actor,.scene-launch .actor.advantage .art{animation:none}.scene .advantage .art{border-color:#ffdc64}}
-/* The captions keep both animals identifiable while the scene is moving. */
+.scene{margin:10px 0 0}
+.frame{position:relative;isolation:isolate;aspect-ratio:1.85;overflow:hidden;border-radius:14px;margin:0;background:radial-gradient(circle at 79% 18%,#fff2ba 0 5%,transparent 6%),linear-gradient(#85bfd9,#eff1ba 54%,#98aa61 55%,#596e35)}
+.frame[data-setting=sea]{background:repeating-linear-gradient(112deg,transparent 0 31px,#e8fcff19 32px 47px,transparent 48px 77px),linear-gradient(#beeaf0,#37798e 56%,#13384e)}
+.frame[data-setting=shore]{background:linear-gradient(108deg,#ffffff00 0 50%,#eff5e6 51%,#3a9fb4 53%,#145b7b 100%),linear-gradient(#b4dce2,#dac48f 55%,#9b814d)}
+.frame figcaption{position:absolute;top:7px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:10px;background:#fff;color:#193b30;font-weight:800;text-align:center;white-space:nowrap}
+.scene-animal{position:absolute;bottom:5%;width:46%;height:74%;left:var(--left);transform-origin:50% 90%;transform:translateY(var(--rise)) rotate(var(--tilt)) scaleX(var(--facing));}
+.scene-animal.right{--facing:1}.scene-animal.left{--facing:-1}
+.scene-animal svg{width:100%;height:100%;filter:drop-shadow(0 5px 3px #15261665)}
+.scene-animal.advantage img{filter:drop-shadow(0 0 5px #fff2a5) drop-shadow(0 4px 2px #15261685)}
+.scene-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.scene-steps button{background:#f1e5c3;padding:4px;font-size:.88rem}
+.scene-steps button[aria-pressed=true]{background:#185644;color:#fff}
 label{display:flex;align-items:center;gap:8px;font-weight:700}select{font:inherit;padding:8px 12px;min-height:44px;border-radius:12px;background:#fff;color:inherit;border:1px solid #8ba292}
 @media(max-width:520px){.catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}}
 summary{cursor:pointer;padding:10px 0}details li{margin:7px 0}a{color:#185644}
@@ -58,12 +56,12 @@ summary{cursor:pointer;padding:10px 0}details li{margin:7px 0}a{color:#185644}
 </label>
 <div id="result" hidden>
 <h2>מה קרה במפגש?</h2>
-<div id="scene" class="scene" aria-label="המחשה מונפשת של המפגש"></div>
+<div id="scene" class="scene" role="group" aria-label="רצף תמונות המפגש"></div>
 <p id="story"></p>
 <p id="announcement" role="status" aria-live="polite"></p><button type="button" class="small" id="replay">↻ שוב</button> <button type="button" class="small" id="speak" hidden>🔊 הקראה</button></div>
 </section>
 <section aria-labelledby="chooseTitle"><h2 id="chooseTitle">בוחרים חיות</h2><div id="filters" class="filters" role="group" aria-label="סוגי חיות"></div><div class="catalogue" id="catalogue"></div></section>
-<details><summary>על המשחק וקרדיטים</summary><p>המפגשים דמיוניים. היתרון נקבע לפי ניקוד משחק וסביבת המפגש. סצנת המפגש משלבת תמונות ואיורים בתנועה. תמונות החיות שנכחדו הן איורים.</p><ul id="credits"></ul></details>
+<details><summary>על המשחק וקרדיטים</summary><p>המפגשים דמיוניים. היתרון נקבע לפי ניקוד משחק וסביבת המפגש. רצפי המפגשים מורכבים מאיורים שנוצרו עבור המשחק. תמונות החיות שנכחדו הן איורים.</p><ul id="credits"></ul></details>
 </main>
 <script>
 'use strict';
@@ -181,20 +179,73 @@ const descriptions = {
   shark: ['הכריש מחליק במים ועושה סיבוב', 'הגוף החלק והזנב החזק עוזרים לכריש לשחות מהר']
 };
 
-function renderScene(animals, winner) {
-  scene.classList.remove('scene-launch');
-  scene.dataset.habitat = habitat.value;
-  scene.replaceChildren(...animals.map(animal => {
+const frameNames = ['נפגשות','מתקרבות','התוצאה'];
+const spriteBounds = {
+  lion: '0 178 384 244', tiger: '384 200 384 222', elephant: '768 126 384 302',
+  giraffe: '1152 47 384 417', rex: '0 667 384 208', triceratops: '384 650 384 220',
+  orca: '768 646 384 213', shark: '1152 670 384 182'
+};
+const svgNamespace = 'http://www.w3.org/2000/svg';
+
+function makeFrame(animals, winner, setting, step) {
+  const frame = document.createElement('figure');
+  frame.className = 'frame';
+  frame.dataset.setting = setting;
+  const positions = [[0, 52], [5, 47], [2, 50]][step];
+  for (const [index, animal] of animals.entries()) {
     const actor = document.createElement('div');
-    actor.className = animal === winner ? 'actor advantage' : 'actor';
-    const label = document.createElement('span');
-    label.className = 'scene-label';
-    label.textContent = animal.name;
-    actor.append(artwork(animal), label);
-    return actor;
-  }));
-  void scene.offsetWidth;
-  scene.classList.add('scene-launch');
+    const highlighted = step === 2 && animal === winner;
+    const swims = animal.group === 'ים';
+    actor.className = 'scene-animal ' + (index ? 'right' : 'left') + (highlighted ? ' advantage' : '');
+    actor.style.setProperty('--left', positions[index] + '%');
+    actor.style.setProperty('--rise', swims ? (step === 1 ? '-8%' : '-3%') : '0%');
+    actor.style.setProperty('--tilt', step === 1 && swims ? (index ? '8deg' : '-8deg') : '0deg');
+    const sprite = document.createElementNS(svgNamespace, 'svg');
+    sprite.setAttribute('viewBox', spriteBounds[animal.id]);
+    sprite.setAttribute('preserveAspectRatio', swims ? 'xMidYMid meet' : 'xMidYMax meet');
+    sprite.setAttribute('role', 'img');
+    sprite.setAttribute('aria-label', animal.name);
+    const art = document.createElementNS(svgNamespace, 'image');
+    art.setAttribute('href', 'encounter-animals.png');
+    art.setAttribute('width', '1536');
+    art.setAttribute('height', '1024');
+    sprite.append(art);
+    actor.append(sprite);
+    frame.append(actor);
+  }
+  const caption = document.createElement('figcaption');
+  caption.textContent = step === 2 ? (winner ? 'יתרון ל־' + winner.name : 'בלי יתרון') : frameNames[step];
+  frame.append(caption);
+  return frame;
+}
+
+function renderScene(pair, winner) {
+  const ordered = [...pair].sort((first, second) =>
+    Number(first.group === 'ים') - Number(second.group === 'ים') ||
+    first.id.localeCompare(second.id));
+  const seaAnimals = ordered.filter(animal => animal.group === 'ים').length;
+  const setting = seaAnimals === 1 ? 'shore' : seaAnimals === 2 ? 'sea' : 'land';
+  const frames = frameNames.map((_, index) => makeFrame(ordered, winner, setting, index));
+  const controls = document.createElement('div');
+  controls.className = 'scene-steps';
+  const buttons = frameNames.map((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => showFrame(index));
+    controls.append(button);
+    return button;
+  });
+
+  function showFrame(index) {
+    frames.forEach((frame, frameIndex) => {
+      frame.hidden = frameIndex !== index;
+      buttons[frameIndex].setAttribute('aria-pressed', String(frameIndex === index));
+    });
+  }
+
+  showFrame(0);
+  scene.replaceChildren(...frames, controls);
 }
 
 function encounter() {
